@@ -1,0 +1,38 @@
+import type { AuthProvider } from "@refinedev/core";
+import { adminRequest, ApiError, signIn, signOut, type AdminUser } from "./session";
+
+export const authProvider: AuthProvider = {
+  login: async ({ email, password }) => {
+    try {
+      await signIn(email, password);
+      return { success: true, redirectTo: "/users" };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof ApiError ? error : new Error("Сервер недоступен. Проверьте подключение."),
+      };
+    }
+  },
+  logout: async () => {
+    try {
+      await signOut();
+      return { success: true, redirectTo: "/login" };
+    } catch {
+      return { success: false, error: new Error("Не удалось завершить сессию. Повторите выход.") };
+    }
+  },
+  check: async () => {
+    try {
+      await adminRequest<AdminUser>("/admin/me");
+      return { authenticated: true };
+    } catch {
+      return { authenticated: false, redirectTo: "/login" };
+    }
+  },
+  onError: async (error) => {
+    if (error instanceof ApiError && [401, 403].includes(error.statusCode)) {
+      return { logout: true, redirectTo: "/login", error };
+    }
+    return { error };
+  },
+};
