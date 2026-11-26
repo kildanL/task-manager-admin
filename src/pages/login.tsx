@@ -1,5 +1,5 @@
 import { useLogin } from "@refinedev/core";
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ export function LoginPage() {
   const login = useLogin<{ email: string; password: string }>();
   const error = login.data?.error ?? login.error;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     login.mutate({ email: String(form.get("email")).trim(), password: String(form.get("password")) });

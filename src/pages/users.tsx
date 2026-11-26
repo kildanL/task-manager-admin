@@ -1,5 +1,5 @@
 import { useList, useLogout, type CrudFilters } from "@refinedev/core";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,7 +24,7 @@ export function UsersPage() {
   });
   const totalPages = Math.max(1, Math.ceil((result.total ?? 0) / PAGE_SIZE));
 
-  function handleSearch(event: FormEvent<HTMLFormElement>) {
+  function handleSearch(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setPage(1);
     setSearch(String(new FormData(event.currentTarget).get("search")).trim());
