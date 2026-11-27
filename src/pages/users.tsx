@@ -1,4 +1,4 @@
-import { useList, useLogout, type CrudFilters } from "@refinedev/core";
+import { useList, type CrudFilters } from "@refinedev/core";
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,6 @@ export function UsersPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
-  const logout = useLogout();
   const filters: CrudFilters = [];
   if (search) filters.push({ field: "search", operator: "contains", value: search });
   if (role) filters.push({ field: "role", operator: "eq", value: role });
@@ -32,13 +31,7 @@ export function UsersPage() {
 
   return (
     <main className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Пользователи</h1>
-        <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>Выйти</Button>
-      </header>
-      {(logout.data?.error ?? logout.error) && (
-        <p role="alert" className="text-sm text-destructive">Не удалось завершить сессию. Повторите выход.</p>
-      )}
+      <h1 className="text-2xl font-semibold">Пользователи</h1>
       <div className="flex flex-wrap items-end gap-4">
         <form onSubmit={handleSearch} className="flex items-end gap-2">
           <div className="grid gap-2">

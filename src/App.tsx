@@ -5,6 +5,7 @@ import { authProvider } from "./providers/auth";
 import { dataProvider } from "./providers/data";
 import { LoginPage } from "./pages/login";
 import { UsersPage } from "./pages/users";
+import { AdminLayout } from "./components/admin-layout";
 import "./App.css";
 
 export default function App() {
@@ -20,13 +21,14 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route
-            path="/users"
             element={
-              <Authenticated key="admin-users" fallback={<CatchAllNavigate to="/login" />}>
-                <UsersPage />
+              <Authenticated key="admin-layout" fallback={<CatchAllNavigate to="/login" />}>
+                <AdminLayout />
               </Authenticated>
             }
-          />
+          >
+            <Route path="/users" element={<UsersPage />} />
+          </Route>
           <Route path="*" element={<Navigate to="/users" replace />} />
         </Routes>
       </Refine>
