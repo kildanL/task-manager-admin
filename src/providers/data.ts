@@ -2,8 +2,12 @@ import type { BaseRecord, DataProvider, GetListParams } from "@refinedev/core";
 import { API_URL } from "./constants";
 import { adminRequest } from "./session";
 
+const listResources: ReadonlyMap<string, { path: string; filters: readonly string[] }> = new Map([
+  ["users", { path: "/admin/users", filters: ["search", "role"] }],
+]);
+
 async function unsupported(): Promise<never> {
-  throw new Error("Админка поддерживает только просмотр списка пользователей.");
+  throw new Error("Эта операция не поддерживается.");
 }
 
 export const dataProvider: DataProvider = {
@@ -13,19 +17,21 @@ export const dataProvider: DataProvider = {
   update: unsupported,
   deleteOne: unsupported,
   getList: async <TData extends BaseRecord>({ resource, pagination, filters }: GetListParams) => {
-    if (resource !== "users") throw new Error("Неизвестный ресурс.");
+    const list = listResources.get(resource);
+    if (!list) throw new Error("Неизвестный ресурс.");
+
     const query = new URLSearchParams({
       page: String(pagination?.currentPage ?? 1),
       limit: String(pagination?.pageSize ?? 10),
     });
     for (const filter of filters ?? []) {
-      if ("field" in filter && (filter.field === "search" || filter.field === "role")) {
+      if ("field" in filter && list.filters.includes(filter.field)) {
         query.set(filter.field, String(filter.value));
       }
     }
 
     const result = await adminRequest<{ data: TData[]; meta: { total: number } }>(
-      `/admin/users?${query}`,
+      `${list.path}?${query}`,
     );
     return { data: result.data, total: result.meta.total };
   },
