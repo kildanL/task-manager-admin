@@ -2,7 +2,7 @@ import { useList, type CrudFilters } from "@refinedev/core";
 import { useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
 import { formatDueDate, priorities, statuses, type AdminTask } from "@/entities/task";
-import { Button, Input, Label, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui";
+import { Button, Input, Label, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui";
 
 const textFields = [
   { name: "search", label: "Название", maxLength: 250 },
@@ -64,12 +64,12 @@ export function TasksPage() {
         {selectFields.map(({ name, label, options }) => (
           <div key={name} className="grid gap-2">
             <Label htmlFor={name}>{label}</Label>
-            <select id={name} name={name} className="h-9 rounded-md border bg-background px-3 text-sm">
+            <Select id={name} name={name}>
               <option value="">Любой</option>
               {Object.entries(options).map(([value, title]) => (
                 <option key={value} value={value}>{title}</option>
               ))}
-            </select>
+            </Select>
           </div>
         ))}
         <div className="flex flex-wrap items-end gap-2">

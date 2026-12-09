@@ -1,18 +1,32 @@
-import type { BaseRecord, DataProvider, GetListParams, GetOneParams } from "@refinedev/core";
+import type {
+  BaseRecord,
+  DataProvider,
+  GetListParams,
+  GetOneParams,
+  UpdateParams,
+} from "@refinedev/core";
 import { API_URL } from "@/shared/api";
 import { adminRequest } from "@/shared/auth";
 
-const resources: ReadonlyMap<string, {
-  path: string;
-  filters: readonly string[];
-  details?: true;
-}> = new Map([
+const resources: ReadonlyMap<
+  string,
+  {
+    path: string;
+    filters: readonly string[];
+    details?: true;
+    editable?: true;
+  }
+> = new Map([
   ["users", { path: "/admin/users", filters: ["search", "role"] }],
-  ["tasks", {
-    path: "/admin/tasks",
-    filters: ["search", "owner", "category", "status", "priority"],
-    details: true,
-  }],
+  [
+    "tasks",
+    {
+      path: "/admin/tasks",
+      filters: ["search", "owner", "category", "status", "priority"],
+      details: true,
+      editable: true,
+    },
+  ],
 ]);
 
 async function unsupported(): Promise<never> {
@@ -25,13 +39,36 @@ export const dataProvider: DataProvider = {
     const config = resources.get(resource);
     if (!config?.details) return unsupported();
 
-    const data = await adminRequest<TData>(`${config.path}/${encodeURIComponent(String(id))}`);
+    const data = await adminRequest<TData>(
+      `${config.path}/${encodeURIComponent(String(id))}`,
+    );
     return { data };
   },
   create: unsupported,
-  update: unsupported,
+  update: async <TData extends BaseRecord, TVariables>({
+    resource,
+    id,
+    variables,
+  }: UpdateParams<TVariables>) => {
+    const config = resources.get(resource);
+    if (!config?.editable) return unsupported();
+
+    const data = await adminRequest<TData>(
+      `${config.path}/${encodeURIComponent(String(id))}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(variables),
+      },
+    );
+    return { data };
+  },
   deleteOne: unsupported,
-  getList: async <TData extends BaseRecord>({ resource, pagination, filters }: GetListParams) => {
+  getList: async <TData extends BaseRecord>({
+    resource,
+    pagination,
+    filters,
+  }: GetListParams) => {
     const list = resources.get(resource);
     if (!list) throw new Error("Неизвестный ресурс.");
 
@@ -45,9 +82,10 @@ export const dataProvider: DataProvider = {
       }
     }
 
-    const result = await adminRequest<{ data: TData[]; meta: { total: number } }>(
-      `${list.path}?${query}`,
-    );
+    const result = await adminRequest<{
+      data: TData[];
+      meta: { total: number };
+    }>(`${list.path}?${query}`);
     return { data: result.data, total: result.meta.total };
   },
 };

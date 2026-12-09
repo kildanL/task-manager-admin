@@ -1,7 +1,7 @@
 import { useList, type CrudFilters } from "@refinedev/core";
 import { useState, type SubmitEvent } from "react";
 import type { AdminUser } from "@/entities/user";
-import { Button, Input, Label, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui";
+import { Button, Input, Label, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui";
 
 const PAGE_SIZE = 10;
 const dateFormat = new Intl.DateTimeFormat("ru-RU");
@@ -39,12 +39,12 @@ export function UsersPage() {
         </form>
         <div className="grid gap-2">
           <Label htmlFor="role">Роль</Label>
-          <select id="role" value={role} className="h-9 rounded-md border bg-background px-3 text-sm"
+          <Select id="role" value={role}
             onChange={(event) => { setPage(1); setRole(event.target.value); }}>
             <option value="">Все роли</option>
             <option value="USER">USER</option>
             <option value="ADMIN">ADMIN</option>
-          </select>
+          </Select>
         </div>
       </div>
       {query.isPending ? (
