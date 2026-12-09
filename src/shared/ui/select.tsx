@@ -15,7 +15,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute end-3 top-1/2 size-2 -translate-y-1/2 rotate-45 border-e border-b text-muted-foreground peer-disabled:opacity-50 peer-[:open]:rotate-[225deg] motion-safe:transition-transform forced-colors:hidden"
+        className="pointer-events-none absolute end-3 top-1/2 size-2 -translate-y-1/2 rotate-45 border-e border-b border-black dark:border-white peer-disabled:opacity-50 peer-[:open]:rotate-[225deg] motion-safe:transition-transform forced-colors:hidden"
       />
     </div>
   );

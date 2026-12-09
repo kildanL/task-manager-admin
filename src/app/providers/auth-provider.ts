@@ -11,7 +11,10 @@ export const authProvider: AuthProvider = {
     } catch (error) {
       return {
         success: false,
-        error: error instanceof ApiError ? error : new Error("Сервер недоступен. Проверьте подключение."),
+        error:
+          error instanceof ApiError
+            ? error
+            : new Error("Сервер недоступен. Проверьте подключение."),
       };
     }
   },
@@ -20,7 +23,10 @@ export const authProvider: AuthProvider = {
       await signOut();
       return { success: true, redirectTo: "/login" };
     } catch {
-      return { success: false, error: new Error("Не удалось завершить сессию. Повторите выход.") };
+      return {
+        success: false,
+        error: new Error("Не удалось завершить сессию. Повторите выход."),
+      };
     }
   },
   check: async () => {
@@ -31,6 +37,7 @@ export const authProvider: AuthProvider = {
       return { authenticated: false, redirectTo: "/login" };
     }
   },
+  getIdentity: () => adminRequest<AdminUser>("/admin/me"),
   onError: async (error) => {
     if (error instanceof ApiError && [401, 403].includes(error.statusCode)) {
       return { logout: true, redirectTo: "/login", error };

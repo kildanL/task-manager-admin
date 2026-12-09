@@ -1,6 +1,7 @@
 import type {
   BaseRecord,
   DataProvider,
+  DeleteOneParams,
   GetListParams,
   GetOneParams,
   UpdateParams,
@@ -15,9 +16,13 @@ const resources: ReadonlyMap<
     filters: readonly string[];
     details?: true;
     editable?: true;
+    deletable?: true;
   }
 > = new Map([
-  ["users", { path: "/admin/users", filters: ["search", "role"] }],
+  [
+    "users",
+    { path: "/admin/users", filters: ["search", "role"], deletable: true },
+  ],
   [
     "tasks",
     {
@@ -25,6 +30,7 @@ const resources: ReadonlyMap<
       filters: ["search", "owner", "category", "status", "priority"],
       details: true,
       editable: true,
+      deletable: true,
     },
   ],
 ]);
@@ -63,7 +69,21 @@ export const dataProvider: DataProvider = {
     );
     return { data };
   },
-  deleteOne: unsupported,
+  deleteOne: async <TData extends BaseRecord, TVariables>({
+    resource,
+    id,
+  }: DeleteOneParams<TVariables>) => {
+    const config = resources.get(resource);
+    if (!config?.deletable) return unsupported();
+
+    const data = await adminRequest<TData>(
+      `${config.path}/${encodeURIComponent(String(id))}`,
+      {
+        method: "DELETE",
+      },
+    );
+    return { data };
+  },
   getList: async <TData extends BaseRecord>({
     resource,
     pagination,

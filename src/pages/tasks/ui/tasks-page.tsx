@@ -1,8 +1,25 @@
-import { useList, type CrudFilters } from "@refinedev/core";
+import { useDelete, useList, type CrudFilters } from "@refinedev/core";
 import { useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
-import { formatDueDate, priorities, statuses, type AdminTask } from "@/entities/task";
-import { Button, Input, Label, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui";
+import {
+  formatDueDate,
+  priorities,
+  statuses,
+  type AdminTask,
+} from "@/entities/task";
+import {
+  Button,
+  ConfirmDialog,
+  Input,
+  Label,
+  Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/ui";
 
 const textFields = [
   { name: "search", label: "Название", maxLength: 250 },
@@ -19,12 +36,28 @@ const PAGE_SIZE = 10;
 export function TasksPage() {
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<CrudFilters>([]);
+  const [selected, setSelected] = useState<Pick<AdminTask, "id" | "title">>();
+  const { mutate: removeTask, mutation: deletion } = useDelete();
   const { query, result } = useList<AdminTask>({
     resource: "tasks",
     pagination: { currentPage: page, pageSize: PAGE_SIZE },
     filters,
   });
   const totalPages = Math.max(1, Math.ceil((result.total ?? 0) / PAGE_SIZE));
+
+  function confirmDeletion() {
+    if (!selected) return;
+    const isLastRow = result.data.length === 1;
+    removeTask(
+      { resource: "tasks", id: selected.id },
+      {
+        onSuccess: () => {
+          setSelected(undefined);
+          if (isLastRow) setPage((current) => Math.max(1, current - 1));
+        },
+      },
+    );
+  }
 
   function applyFilters(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,14 +100,18 @@ export function TasksPage() {
             <Select id={name} name={name}>
               <option value="">Любой</option>
               {Object.entries(options).map(([value, title]) => (
-                <option key={value} value={value}>{title}</option>
+                <option key={value} value={value}>
+                  {title}
+                </option>
               ))}
             </Select>
           </div>
         ))}
         <div className="flex flex-wrap items-end gap-2">
           <Button type="submit">Применить</Button>
-          <Button type="reset" variant="outline">Сбросить</Button>
+          <Button type="reset" variant="outline">
+            Сбросить
+          </Button>
         </div>
       </form>
 
@@ -83,7 +120,9 @@ export function TasksPage() {
       ) : query.isError ? (
         <div role="alert" className="flex flex-wrap items-center gap-3">
           <p>Не удалось загрузить задачи.</p>
-          <Button variant="outline" onClick={() => void query.refetch()}>Повторить</Button>
+          <Button variant="outline" onClick={() => void query.refetch()}>
+            Повторить
+          </Button>
         </div>
       ) : result.data.length === 0 ? (
         <p>Задачи не найдены.</p>
@@ -98,39 +137,95 @@ export function TasksPage() {
                 <TableHead>Статус</TableHead>
                 <TableHead>Приоритет</TableHead>
                 <TableHead>Дедлайн</TableHead>
+                <TableHead className="text-right">Действия</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {result.data.map(({ id, title, owner, category, status, priority, dueDate }) => (
-                <TableRow key={id}>
-                  <TableCell className="max-w-64 whitespace-normal wrap-anywhere">
-                    <Link to={`/tasks/${id}`} className="font-medium underline decoration-muted-foreground underline-offset-4 hover:decoration-current">
-                      {title}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    <div>{owner.name}</div>
-                    <div className="text-xs text-muted-foreground">{owner.email}</div>
-                  </TableCell>
-                  <TableCell>{category?.name ?? "Без категории"}</TableCell>
-                  <TableCell>{statuses[status]}</TableCell>
-                  <TableCell>{priorities[priority]}</TableCell>
-                  <TableCell>{formatDueDate(dueDate)}</TableCell>
-                </TableRow>
-              ))}
+              {result.data.map(
+                ({ id, title, owner, category, status, priority, dueDate }) => (
+                  <TableRow key={id}>
+                    <TableCell className="max-w-64 whitespace-normal wrap-anywhere">
+                      <Link
+                        to={`/tasks/${id}`}
+                        className="font-medium underline decoration-muted-foreground underline-offset-4 hover:decoration-current"
+                      >
+                        {title}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <div>{owner.name}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {owner.email}
+                      </div>
+                    </TableCell>
+                    <TableCell>{category?.name ?? "Без категории"}</TableCell>
+                    <TableCell>{statuses[status]}</TableCell>
+                    <TableCell>{priorities[priority]}</TableCell>
+                    <TableCell>{formatDueDate(dueDate)}</TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive"
+                        aria-label={`Удалить задачу ${title}`}
+                        onClick={() => {
+                          deletion.reset();
+                          setSelected({ id, title });
+                        }}
+                      >
+                        Удалить
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ),
+              )}
             </TableBody>
           </Table>
         </div>
       )}
-      <nav aria-label="Страницы списка" className="flex flex-wrap items-center gap-3">
-        <Button variant="outline" disabled={page <= 1 || query.isFetching} onClick={() => setPage((current) => current - 1)}>
+      <nav
+        aria-label="Страницы списка"
+        className="flex flex-wrap items-center gap-3"
+      >
+        <Button
+          variant="outline"
+          disabled={page <= 1 || query.isFetching}
+          onClick={() => setPage((current) => current - 1)}
+        >
           Назад
         </Button>
-        <span className="text-sm">Страница {page} из {totalPages}</span>
-        <Button variant="outline" disabled={page >= totalPages || query.isFetching} onClick={() => setPage((current) => current + 1)}>
+        <span className="text-sm">
+          Страница {page} из {totalPages}
+        </span>
+        <Button
+          variant="outline"
+          disabled={page >= totalPages || query.isFetching}
+          onClick={() => setPage((current) => current + 1)}
+        >
           Далее
         </Button>
       </nav>
+      {selected && (
+        <ConfirmDialog
+          title="Переместить задачу в корзину?"
+          description={
+            <>
+              Задача <strong>«{selected.title}»</strong> исчезнет из списка. Её
+              можно будет восстановить.
+            </>
+          }
+          confirmLabel="В корзину"
+          pending={deletion.isPending}
+          error={
+            deletion.isError
+              ? "Не удалось переместить задачу в корзину."
+              : undefined
+          }
+          onCancel={() => setSelected(undefined)}
+          onConfirm={confirmDeletion}
+        />
+      )}
     </main>
   );
 }
