@@ -4,6 +4,7 @@ import { adminRequest } from "./session";
 
 const listResources: ReadonlyMap<string, { path: string; filters: readonly string[] }> = new Map([
   ["users", { path: "/admin/users", filters: ["search", "role"] }],
+  ["tasks", { path: "/admin/tasks", filters: ["search", "owner", "category", "status", "priority"] }],
 ]);
 
 async function unsupported(): Promise<never> {

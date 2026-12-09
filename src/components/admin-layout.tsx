@@ -15,6 +15,7 @@ type MenuItem = MenuLink | {
 
 const menuItems: MenuItem[] = [
   { label: "Пользователи", to: "/users" },
+  { label: "Задачи", to: "/tasks" },
 ];
 
 const navigationItem =

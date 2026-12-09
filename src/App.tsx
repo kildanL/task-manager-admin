@@ -5,6 +5,7 @@ import { authProvider } from "./providers/auth";
 import { dataProvider } from "./providers/data";
 import { LoginPage } from "./pages/login";
 import { UsersPage } from "./pages/users";
+import { TasksPage } from "./pages/tasks";
 import { AdminLayout } from "./components/admin-layout";
 import "./App.css";
 
@@ -15,7 +16,10 @@ export default function App() {
         authProvider={authProvider}
         dataProvider={dataProvider}
         routerProvider={routerProvider}
-        resources={[{ name: "users", list: "/users" }]}
+        resources={[
+          { name: "users", list: "/users" },
+          { name: "tasks", list: "/tasks" },
+        ]}
         options={{ disableTelemetry: true }}
       >
         <Routes>
@@ -28,6 +32,7 @@ export default function App() {
             }
           >
             <Route path="/users" element={<UsersPage />} />
+            <Route path="/tasks" element={<TasksPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/users" replace />} />
         </Routes>
