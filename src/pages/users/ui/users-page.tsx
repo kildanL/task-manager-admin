@@ -1,10 +1,7 @@
 import { useList, type CrudFilters } from "@refinedev/core";
 import { useState, type SubmitEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { AdminUser } from "../providers/session";
+import type { AdminUser } from "@/entities/user";
+import { Button, Input, Label, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui";
 
 const PAGE_SIZE = 10;
 const dateFormat = new Intl.DateTimeFormat("ru-RU");

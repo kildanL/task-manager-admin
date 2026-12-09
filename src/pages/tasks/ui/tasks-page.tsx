@@ -1,12 +1,9 @@
 import { useList, type CrudFilters } from "@refinedev/core";
 import { useState, type SubmitEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Link } from "react-router";
+import { formatDueDate, priorities, statuses, type AdminTask } from "@/entities/task";
+import { Button, Input, Label, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui";
 
-const statuses = { TODO: "К выполнению", IN_PROGRESS: "В работе", DONE: "Выполнена" };
-const priorities = { LOW: "Низкий", MEDIUM: "Средний", HIGH: "Высокий" };
 const textFields = [
   { name: "search", label: "Название", maxLength: 250 },
   { name: "owner", label: "Имя или email владельца", maxLength: 254 },
@@ -17,18 +14,7 @@ const selectFields = [
   { name: "priority", label: "Приоритет", options: priorities },
 ];
 
-type AdminTask = {
-  id: string;
-  title: string;
-  owner: { name: string; email: string };
-  category: { name: string } | null;
-  status: keyof typeof statuses;
-  priority: keyof typeof priorities;
-  dueDate: string | null;
-};
-
 const PAGE_SIZE = 10;
-const dateFormat = new Intl.DateTimeFormat("ru-RU", { timeZone: "UTC" });
 
 export function TasksPage() {
   const [page, setPage] = useState(1);
@@ -117,7 +103,11 @@ export function TasksPage() {
             <TableBody>
               {result.data.map(({ id, title, owner, category, status, priority, dueDate }) => (
                 <TableRow key={id}>
-                  <TableCell className="max-w-64 whitespace-normal wrap-anywhere">{title}</TableCell>
+                  <TableCell className="max-w-64 whitespace-normal wrap-anywhere">
+                    <Link to={`/tasks/${id}`} className="font-medium underline decoration-muted-foreground underline-offset-4 hover:decoration-current">
+                      {title}
+                    </Link>
+                  </TableCell>
                   <TableCell>
                     <div>{owner.name}</div>
                     <div className="text-xs text-muted-foreground">{owner.email}</div>
@@ -125,7 +115,7 @@ export function TasksPage() {
                   <TableCell>{category?.name ?? "Без категории"}</TableCell>
                   <TableCell>{statuses[status]}</TableCell>
                   <TableCell>{priorities[priority]}</TableCell>
-                  <TableCell>{dueDate ? dateFormat.format(new Date(dueDate)) : "—"}</TableCell>
+                  <TableCell>{formatDueDate(dueDate)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -1,7 +1,7 @@
 import { useLogout } from "@refinedev/core";
 import { Link, matchPath, NavLink, Outlet, useLocation } from "react-router";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@/shared/ui";
+import { cn } from "@/shared/lib";
 
 type MenuLink = {
   label: string;

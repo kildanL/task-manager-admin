@@ -1,9 +1,6 @@
 import { useLogin } from "@refinedev/core";
 import type { SubmitEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button, Card, CardContent, CardHeader, CardTitle, Input, Label } from "@/shared/ui";
 
 export function LoginPage() {
   const login = useLogin<{ email: string; password: string }>();

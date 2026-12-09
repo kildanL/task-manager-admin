@@ -1,5 +1,7 @@
 import type { AuthProvider } from "@refinedev/core";
-import { adminRequest, ApiError, signIn, signOut, type AdminUser } from "./session";
+import type { AdminUser } from "@/entities/user";
+import { ApiError } from "@/shared/api";
+import { adminRequest, signIn, signOut } from "@/shared/auth";
 
 export const authProvider: AuthProvider = {
   login: async ({ email, password }) => {

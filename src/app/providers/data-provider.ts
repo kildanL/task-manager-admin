@@ -1,10 +1,18 @@
-import type { BaseRecord, DataProvider, GetListParams } from "@refinedev/core";
-import { API_URL } from "./constants";
-import { adminRequest } from "./session";
+import type { BaseRecord, DataProvider, GetListParams, GetOneParams } from "@refinedev/core";
+import { API_URL } from "@/shared/api";
+import { adminRequest } from "@/shared/auth";
 
-const listResources: ReadonlyMap<string, { path: string; filters: readonly string[] }> = new Map([
+const resources: ReadonlyMap<string, {
+  path: string;
+  filters: readonly string[];
+  details?: true;
+}> = new Map([
   ["users", { path: "/admin/users", filters: ["search", "role"] }],
-  ["tasks", { path: "/admin/tasks", filters: ["search", "owner", "category", "status", "priority"] }],
+  ["tasks", {
+    path: "/admin/tasks",
+    filters: ["search", "owner", "category", "status", "priority"],
+    details: true,
+  }],
 ]);
 
 async function unsupported(): Promise<never> {
@@ -13,12 +21,18 @@ async function unsupported(): Promise<never> {
 
 export const dataProvider: DataProvider = {
   getApiUrl: () => API_URL,
-  getOne: unsupported,
+  getOne: async <TData extends BaseRecord>({ resource, id }: GetOneParams) => {
+    const config = resources.get(resource);
+    if (!config?.details) return unsupported();
+
+    const data = await adminRequest<TData>(`${config.path}/${encodeURIComponent(String(id))}`);
+    return { data };
+  },
   create: unsupported,
   update: unsupported,
   deleteOne: unsupported,
   getList: async <TData extends BaseRecord>({ resource, pagination, filters }: GetListParams) => {
-    const list = listResources.get(resource);
+    const list = resources.get(resource);
     if (!list) throw new Error("Неизвестный ресурс.");
 
     const query = new URLSearchParams({

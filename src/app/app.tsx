@@ -1,13 +1,14 @@
 import { Authenticated, Refine } from "@refinedev/core";
 import routerProvider, { CatchAllNavigate } from "@refinedev/react-router";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
-import { authProvider } from "./providers/auth";
-import { dataProvider } from "./providers/data";
-import { LoginPage } from "./pages/login";
-import { UsersPage } from "./pages/users";
-import { TasksPage } from "./pages/tasks";
-import { AdminLayout } from "./components/admin-layout";
-import "./App.css";
+import { LoginPage } from "@/pages/login";
+import { UsersPage } from "@/pages/users";
+import { TasksPage } from "@/pages/tasks";
+import { TaskDetailsPage } from "@/pages/task-details";
+import { authProvider } from "./providers/auth-provider";
+import { dataProvider } from "./providers/data-provider";
+import { AdminLayout } from "./layout/admin-layout";
+import "./app.css";
 
 export default function App() {
   return (
@@ -18,7 +19,7 @@ export default function App() {
         routerProvider={routerProvider}
         resources={[
           { name: "users", list: "/users" },
-          { name: "tasks", list: "/tasks" },
+          { name: "tasks", list: "/tasks", show: "/tasks/:id" },
         ]}
         options={{ disableTelemetry: true }}
       >
@@ -33,6 +34,7 @@ export default function App() {
           >
             <Route path="/users" element={<UsersPage />} />
             <Route path="/tasks" element={<TasksPage />} />
+            <Route path="/tasks/:id" element={<TaskDetailsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/users" replace />} />
         </Routes>
