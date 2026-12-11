@@ -5,6 +5,7 @@ import {
   type CrudFilters,
 } from "@refinedev/core";
 import { useState, type SubmitEvent } from "react";
+import { Trash2 } from "lucide-react";
 import type { AdminUser } from "@/entities/user";
 import {
   Button,
@@ -138,6 +139,7 @@ export function UsersPage() {
                           setSelected({ id, email });
                         }}
                       >
+                        <Trash2 aria-hidden="true" />
                         Удалить
                       </Button>
                     )}

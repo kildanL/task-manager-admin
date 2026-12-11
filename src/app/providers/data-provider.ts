@@ -19,6 +19,7 @@ const resources: ReadonlyMap<
     deletable?: true;
   }
 > = new Map([
+  ["trash", { path: "/admin/tasks/trash", filters: ["search"] }],
   [
     "users",
     { path: "/admin/users", filters: ["search", "role"], deletable: true },

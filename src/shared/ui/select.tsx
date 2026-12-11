@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/shared/lib";
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
@@ -13,9 +14,9 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
           className,
         )}
       />
-      <span
+      <ChevronDown
         aria-hidden="true"
-        className="pointer-events-none absolute end-3 top-1/2 size-2 -translate-y-1/2 rotate-45 border-e border-b border-black dark:border-white peer-disabled:opacity-50 peer-[:open]:rotate-[225deg] motion-safe:transition-transform forced-colors:hidden"
+        className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-black dark:text-white peer-disabled:opacity-50 peer-[:open]:rotate-180 motion-safe:transition-transform forced-colors:hidden"
       />
     </div>
   );

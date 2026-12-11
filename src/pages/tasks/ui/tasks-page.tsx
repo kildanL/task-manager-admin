@@ -1,6 +1,12 @@
-import { useDelete, useList, type CrudFilters } from "@refinedev/core";
+import {
+  useDelete,
+  useInvalidate,
+  useList,
+  type CrudFilters,
+} from "@refinedev/core";
 import { useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
+import { Trash2 } from "lucide-react";
 import {
   formatDueDate,
   priorities,
@@ -38,6 +44,7 @@ export function TasksPage() {
   const [filters, setFilters] = useState<CrudFilters>([]);
   const [selected, setSelected] = useState<Pick<AdminTask, "id" | "title">>();
   const { mutate: removeTask, mutation: deletion } = useDelete();
+  const invalidate = useInvalidate();
   const { query, result } = useList<AdminTask>({
     resource: "tasks",
     pagination: { currentPage: page, pageSize: PAGE_SIZE },
@@ -52,6 +59,7 @@ export function TasksPage() {
       { resource: "tasks", id: selected.id },
       {
         onSuccess: () => {
+          void invalidate({ resource: "trash", invalidates: ["list"] });
           setSelected(undefined);
           if (isLastRow) setPage((current) => Math.max(1, current - 1));
         },
@@ -174,6 +182,7 @@ export function TasksPage() {
                           setSelected({ id, title });
                         }}
                       >
+                        <Trash2 aria-hidden="true" />
                         Удалить
                       </Button>
                     </TableCell>

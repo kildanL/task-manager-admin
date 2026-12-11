@@ -12,6 +12,7 @@ export type AdminTask = {
 };
 
 export type AdminTaskDetails = AdminTask & { description: string | null };
+export type AdminTrashedTask = Pick<AdminTask, "id" | "title" | "owner"> & { deletedAt: string };
 
 const dateFormat = new Intl.DateTimeFormat("ru-RU", { timeZone: "UTC" });
 

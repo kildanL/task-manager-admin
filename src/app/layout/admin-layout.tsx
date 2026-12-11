@@ -1,4 +1,12 @@
 import { useLogout } from "@refinedev/core";
+import {
+  ChevronDown,
+  ListTodo,
+  LogOut,
+  Trash2,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 import { Link, matchPath, NavLink, Outlet, useLocation } from "react-router";
 import { Button } from "@/shared/ui";
 import { cn } from "@/shared/lib";
@@ -6,33 +14,34 @@ import { cn } from "@/shared/lib";
 type MenuLink = {
   label: string;
   to: string;
+  icon: LucideIcon;
 };
 
-type MenuItem = MenuLink | {
-  label: string;
-  children: MenuLink[];
-};
+type MenuItem =
+  | MenuLink
+  | {
+      label: string;
+      children: MenuLink[];
+    };
 
 const menuItems: MenuItem[] = [
-  { label: "Пользователи", to: "/users" },
-  { label: "Задачи", to: "/tasks" },
+  { label: "Пользователи", to: "/users", icon: UsersRound },
+  { label: "Задачи", to: "/tasks", icon: ListTodo },
+  { label: "Корзина", to: "/trash", icon: Trash2 },
 ];
 
 const navigationItem =
   "flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-teal-300";
 
-function SidebarLink({ label, to }: MenuLink) {
+function SidebarLink({ label, to, icon: Icon }: MenuLink) {
   return (
     <NavLink
       to={to}
       className={({ isActive }) =>
-        cn(
-          navigationItem,
-          isActive && "bg-slate-800 text-white",
-        )
+        cn(navigationItem, isActive && "bg-slate-800 text-white")
       }
     >
-      <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
       {label}
     </NavLink>
   );
@@ -52,7 +61,12 @@ export function AdminLayout() {
               to="/users"
               className="flex items-center gap-3 rounded-md font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-teal-300 md:px-3"
             >
-              <span aria-hidden="true" className="grid size-8 place-items-center rounded-md bg-teal-300 text-sm font-bold text-slate-950">TM</span>
+              <span
+                aria-hidden="true"
+                className="grid size-8 place-items-center rounded-md bg-teal-300 text-sm font-bold text-slate-950"
+              >
+                TM
+              </span>
               Task Manager
             </Link>
             <div className="md:order-last md:mt-auto">
@@ -63,6 +77,7 @@ export function AdminLayout() {
                 onClick={() => logout.mutate()}
                 disabled={logout.isPending}
               >
+                <LogOut aria-hidden="true" />
                 {logout.isPending ? "Выход…" : "Выйти"}
               </Button>
               {logoutError && (
@@ -82,18 +97,27 @@ export function AdminLayout() {
                       key={pathname}
                       name="admin-menu"
                       className="group"
-                      open={item.children.some(({ to }) => matchPath({ path: to, end: false }, pathname))}
+                      open={item.children.some(({ to }) =>
+                        matchPath({ path: to, end: false }, pathname),
+                      )}
                     >
-                      <summary className={cn(navigationItem, "cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden")}>
+                      <summary
+                        className={cn(
+                          navigationItem,
+                          "cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden",
+                        )}
+                      >
                         {item.label}
-                        <span
+                        <ChevronDown
                           aria-hidden="true"
-                          className="mr-0.5 size-2 -rotate-45 border-r border-b group-open:rotate-45"
+                          className="size-4 shrink-0 group-open:rotate-180"
                         />
                       </summary>
                       <ul className="mt-1 ml-3 grid gap-1 border-l border-slate-800 pl-2">
                         {item.children.map((link) => (
-                          <li key={link.to}><SidebarLink {...link} /></li>
+                          <li key={link.to}>
+                            <SidebarLink {...link} />
+                          </li>
                         ))}
                       </ul>
                     </details>

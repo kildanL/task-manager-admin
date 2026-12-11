@@ -1,5 +1,6 @@
 import { useOne } from "@refinedev/core";
 import { useState } from "react";
+import { Pencil } from "lucide-react";
 import { Link, useParams } from "react-router";
 import {
   formatDueDate,
@@ -52,6 +53,7 @@ export function TaskDetailsPage() {
                     setEditingId(task.id);
                   }}
                 >
+                  <Pencil aria-hidden="true" />
                   Редактировать
                 </Button>
               )}
