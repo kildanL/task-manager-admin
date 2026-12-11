@@ -8,6 +8,7 @@ import { TasksPage } from "@/pages/tasks";
 import { TaskDetailsPage } from "@/pages/task-details";
 import { TrashPage } from "@/pages/trash";
 import { CategoriesPage } from "@/pages/categories";
+import { OverviewPage } from "@/pages/overview";
 import { authProvider } from "./providers/auth-provider";
 import { dataProvider } from "./providers/data-provider";
 import { AdminLayout } from "./layout/admin-layout";
@@ -37,6 +38,7 @@ export default function App() {
               </Authenticated>
             }
           >
+            <Route path="/overview" element={<OverviewPage />} />
             <Route path="/users" element={<UsersPage />} />
             <Route path="/users/:id" element={<UserDetailsPage />} />
             <Route path="/tasks" element={<TasksPage />} />
@@ -44,7 +46,7 @@ export default function App() {
             <Route path="/trash" element={<TrashPage />} />
             <Route path="/categories" element={<CategoriesPage />} />
           </Route>
-          <Route path="*" element={<Navigate to="/users" replace />} />
+          <Route path="*" element={<Navigate to="/overview" replace />} />
         </Routes>
       </Refine>
     </BrowserRouter>

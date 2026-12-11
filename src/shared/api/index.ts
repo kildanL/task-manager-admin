@@ -1,2 +1,2 @@
 export { ApiError, apiRequest } from "./client";
-export { API_URL } from "./config";
+export { ADMIN_STATS_PATH, API_URL } from "./config";

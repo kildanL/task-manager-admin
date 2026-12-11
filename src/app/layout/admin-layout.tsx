@@ -2,6 +2,7 @@ import { useLogout } from "@refinedev/core";
 import {
   ChevronDown,
   Folder,
+  LayoutDashboard,
   ListTodo,
   LogOut,
   Trash2,
@@ -26,6 +27,7 @@ type MenuItem =
     };
 
 const menuItems: MenuItem[] = [
+  { label: "Обзор", to: "/overview", icon: LayoutDashboard },
   { label: "Пользователи", to: "/users", icon: UsersRound },
   { label: "Задачи", to: "/tasks", icon: ListTodo },
   { label: "Категории", to: "/categories", icon: Folder },
@@ -60,7 +62,7 @@ export function AdminLayout() {
         <div className="flex h-full flex-col gap-4 px-4 py-4 md:gap-6 md:overflow-y-auto md:py-6">
           <div className="flex flex-wrap items-center justify-between gap-3 md:contents">
             <Link
-              to="/users"
+              to="/overview"
               className="flex items-center gap-3 rounded-md font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-teal-300 md:px-3"
             >
               <span

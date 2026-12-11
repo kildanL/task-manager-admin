@@ -7,7 +7,7 @@ export const authProvider: AuthProvider = {
   login: async ({ email, password }) => {
     try {
       await signIn(email, password);
-      return { success: true, redirectTo: "/users" };
+      return { success: true, redirectTo: "/overview" };
     } catch (error) {
       return {
         success: false,

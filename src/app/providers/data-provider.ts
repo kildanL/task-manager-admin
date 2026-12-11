@@ -1,12 +1,13 @@
 import type {
   BaseRecord,
+  CustomParams,
   DataProvider,
   DeleteOneParams,
   GetListParams,
   GetOneParams,
   UpdateParams,
 } from "@refinedev/core";
-import { API_URL } from "@/shared/api";
+import { ADMIN_STATS_PATH, API_URL } from "@/shared/api";
 import { adminRequest } from "@/shared/auth";
 
 const resources: ReadonlyMap<
@@ -56,6 +57,11 @@ async function unsupported(): Promise<never> {
 
 export const dataProvider: DataProvider = {
   getApiUrl: () => API_URL,
+  custom: async <TData extends BaseRecord>({ url, method }: CustomParams) => {
+    if (method !== "get" || url !== ADMIN_STATS_PATH) return unsupported();
+
+    return { data: await adminRequest<TData>(url) };
+  },
   getOne: async <TData extends BaseRecord>({ resource, id }: GetOneParams) => {
     const config = resources.get(resource);
     if (!config?.details) return unsupported();
