@@ -3,6 +3,7 @@ import routerProvider, { CatchAllNavigate } from "@refinedev/react-router";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { LoginPage } from "@/pages/login";
 import { UsersPage } from "@/pages/users";
+import { UserDetailsPage } from "@/pages/user-details";
 import { TasksPage } from "@/pages/tasks";
 import { TaskDetailsPage } from "@/pages/task-details";
 import { TrashPage } from "@/pages/trash";
@@ -20,7 +21,7 @@ export default function App() {
         dataProvider={dataProvider}
         routerProvider={routerProvider}
         resources={[
-          { name: "users", list: "/users" },
+          { name: "users", list: "/users", show: "/users/:id" },
           { name: "tasks", list: "/tasks", show: "/tasks/:id" },
           { name: "trash", list: "/trash" },
           { name: "categories", list: "/categories" },
@@ -37,6 +38,7 @@ export default function App() {
             }
           >
             <Route path="/users" element={<UsersPage />} />
+            <Route path="/users/:id" element={<UserDetailsPage />} />
             <Route path="/tasks" element={<TasksPage />} />
             <Route path="/tasks/:id" element={<TaskDetailsPage />} />
             <Route path="/trash" element={<TrashPage />} />

@@ -6,7 +6,8 @@ import {
 } from "@refinedev/core";
 import { useState, type SubmitEvent } from "react";
 import { Trash2 } from "lucide-react";
-import type { AdminUser } from "@/entities/user";
+import { Link } from "react-router";
+import { formatRegistrationDate, type AdminUser } from "@/entities/user";
 import {
   Button,
   ConfirmDialog,
@@ -22,7 +23,6 @@ import {
 } from "@/shared/ui";
 
 const PAGE_SIZE = 10;
-const dateFormat = new Intl.DateTimeFormat("ru-RU");
 
 export function UsersPage() {
   const [page, setPage] = useState(1);
@@ -115,12 +115,17 @@ export function UsersPage() {
             <TableBody>
               {result.data.map(({ id, name, email, role, createdAt }) => (
                 <TableRow key={id}>
-                  <TableCell>{name}</TableCell>
+                  <TableCell className="max-w-64 whitespace-normal wrap-anywhere">
+                    <Link
+                      to={`/users/${id}`}
+                      className="font-medium underline decoration-muted-foreground underline-offset-4 hover:decoration-current"
+                    >
+                      {name}
+                    </Link>
+                  </TableCell>
                   <TableCell>{email}</TableCell>
                   <TableCell>{role}</TableCell>
-                  <TableCell>
-                    {dateFormat.format(new Date(createdAt))}
-                  </TableCell>
+                  <TableCell>{formatRegistrationDate(createdAt)}</TableCell>
                   <TableCell className="text-right">
                     {id === currentUser?.id ? (
                       <span className="text-sm text-muted-foreground">

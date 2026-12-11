@@ -29,7 +29,15 @@ const resources: ReadonlyMap<
       delete: { path: "/admin/tasks", suffix: "/permanent" },
     },
   ],
-  ["users", { path: "/admin/users", filters: ["search", "role"], delete: {} }],
+  [
+    "users",
+    {
+      path: "/admin/users",
+      filters: ["search", "role"],
+      details: true,
+      delete: {},
+    },
+  ],
   [
     "tasks",
     {
