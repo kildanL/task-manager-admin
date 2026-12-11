@@ -1,6 +1,7 @@
 import { useLogout } from "@refinedev/core";
 import {
   ChevronDown,
+  Folder,
   ListTodo,
   LogOut,
   Trash2,
@@ -27,6 +28,7 @@ type MenuItem =
 const menuItems: MenuItem[] = [
   { label: "Пользователи", to: "/users", icon: UsersRound },
   { label: "Задачи", to: "/tasks", icon: ListTodo },
+  { label: "Категории", to: "/categories", icon: Folder },
   { label: "Корзина", to: "/trash", icon: Trash2 },
 ];
 

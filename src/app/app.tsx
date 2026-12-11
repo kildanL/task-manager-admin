@@ -6,6 +6,7 @@ import { UsersPage } from "@/pages/users";
 import { TasksPage } from "@/pages/tasks";
 import { TaskDetailsPage } from "@/pages/task-details";
 import { TrashPage } from "@/pages/trash";
+import { CategoriesPage } from "@/pages/categories";
 import { authProvider } from "./providers/auth-provider";
 import { dataProvider } from "./providers/data-provider";
 import { AdminLayout } from "./layout/admin-layout";
@@ -22,6 +23,7 @@ export default function App() {
           { name: "users", list: "/users" },
           { name: "tasks", list: "/tasks", show: "/tasks/:id" },
           { name: "trash", list: "/trash" },
+          { name: "categories", list: "/categories" },
         ]}
         options={{ disableTelemetry: true }}
       >
@@ -38,6 +40,7 @@ export default function App() {
             <Route path="/tasks" element={<TasksPage />} />
             <Route path="/tasks/:id" element={<TaskDetailsPage />} />
             <Route path="/trash" element={<TrashPage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/users" replace />} />
         </Routes>

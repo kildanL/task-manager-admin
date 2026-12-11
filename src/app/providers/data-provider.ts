@@ -19,6 +19,7 @@ const resources: ReadonlyMap<
     delete?: { path?: string; suffix?: string };
   }
 > = new Map([
+  ["categories", { path: "/admin/categories", filters: ["search", "owner"] }],
   [
     "trash",
     {
