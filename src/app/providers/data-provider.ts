@@ -15,23 +15,28 @@ const resources: ReadonlyMap<
     path: string;
     filters: readonly string[];
     details?: true;
-    editable?: true;
-    deletable?: true;
+    update?: { method: "PATCH" | "POST"; path?: string; suffix?: string };
+    delete?: { path?: string; suffix?: string };
   }
 > = new Map([
-  ["trash", { path: "/admin/tasks/trash", filters: ["search"] }],
   [
-    "users",
-    { path: "/admin/users", filters: ["search", "role"], deletable: true },
+    "trash",
+    {
+      path: "/admin/tasks/trash",
+      filters: ["search"],
+      update: { method: "POST", path: "/admin/tasks", suffix: "/restore" },
+      delete: { path: "/admin/tasks", suffix: "/permanent" },
+    },
   ],
+  ["users", { path: "/admin/users", filters: ["search", "role"], delete: {} }],
   [
     "tasks",
     {
       path: "/admin/tasks",
       filters: ["search", "owner", "category", "status", "priority"],
       details: true,
-      editable: true,
-      deletable: true,
+      update: { method: "PATCH" },
+      delete: {},
     },
   ],
 ]);
@@ -58,12 +63,13 @@ export const dataProvider: DataProvider = {
     variables,
   }: UpdateParams<TVariables>) => {
     const config = resources.get(resource);
-    if (!config?.editable) return unsupported();
+    if (!config?.update) return unsupported();
 
+    const { method, path = config.path, suffix = "" } = config.update;
     const data = await adminRequest<TData>(
-      `${config.path}/${encodeURIComponent(String(id))}`,
+      `${path}/${encodeURIComponent(String(id))}${suffix}`,
       {
-        method: "PATCH",
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(variables),
       },
@@ -75,10 +81,11 @@ export const dataProvider: DataProvider = {
     id,
   }: DeleteOneParams<TVariables>) => {
     const config = resources.get(resource);
-    if (!config?.deletable) return unsupported();
+    if (!config?.delete) return unsupported();
 
+    const { path = config.path, suffix = "" } = config.delete;
     const data = await adminRequest<TData>(
-      `${config.path}/${encodeURIComponent(String(id))}`,
+      `${path}/${encodeURIComponent(String(id))}${suffix}`,
       {
         method: "DELETE",
       },

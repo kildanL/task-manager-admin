@@ -1,8 +1,10 @@
-import { useList } from "@refinedev/core";
+import { useDelete, useInvalidate, useList, useUpdate } from "@refinedev/core";
+import { RotateCcw, Trash2 } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
-import type { AdminTrashedTask } from "@/entities/task";
+import type { AdminTaskDetails, AdminTrashedTask } from "@/entities/task";
 import {
   Button,
+  ConfirmDialog,
   Input,
   Label,
   Table,
@@ -22,6 +24,13 @@ const deletedAtFormat = new Intl.DateTimeFormat("ru-RU", {
 export function TrashPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [notice, setNotice] = useState<string>();
+  const [selected, setSelected] =
+    useState<Pick<AdminTrashedTask, "id" | "title">>();
+  const { mutate: restore, mutation: restoration } =
+    useUpdate<AdminTaskDetails>();
+  const { mutate: remove, mutation: deletion } = useDelete();
+  const invalidate = useInvalidate();
   const { query, result } = useList<AdminTrashedTask>({
     resource: "trash",
     pagination: { currentPage: page, pageSize: PAGE_SIZE },
@@ -30,12 +39,54 @@ export function TrashPage() {
       : [],
   });
   const totalPages = Math.max(1, Math.ceil((result.total ?? 0) / PAGE_SIZE));
+  const actionPending = restoration.isPending || deletion.isPending;
 
   function applySearch(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setPage(1);
     setSearch(String(form.get("search") ?? "").trim());
+  }
+
+  function adjustPageAfterRemoval() {
+    if (result.data.length === 1) {
+      setPage((current) =>
+        current === page ? Math.max(1, current - 1) : current,
+      );
+    }
+  }
+
+  function restoreTask(id: string, title: string) {
+    setNotice(undefined);
+    restore(
+      { resource: "trash", id, values: {} },
+      {
+        onSuccess: () => {
+          setNotice(`Задача «${title}» восстановлена.`);
+          adjustPageAfterRemoval();
+          void invalidate({
+            resource: "tasks",
+            id,
+            invalidates: ["list", "detail"],
+          });
+        },
+      },
+    );
+  }
+
+  function confirmDeletion() {
+    if (!selected || actionPending) return;
+
+    remove(
+      { resource: "trash", id: selected.id },
+      {
+        onSuccess: () => {
+          setNotice(`Задача «${selected.title}» удалена навсегда.`);
+          setSelected(undefined);
+          adjustPageAfterRemoval();
+        },
+      },
+    );
   }
 
   return (
@@ -64,6 +115,18 @@ export function TrashPage() {
         </Button>
       </form>
 
+      {notice && (
+        <p role="status" className="text-sm">
+          {notice}
+        </p>
+      )}
+      {restoration.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {restoration.error.statusCode === 404
+            ? "Задачи уже нет в корзине."
+            : "Не удалось восстановить задачу."}
+        </p>
+      )}
       {query.isPending ? (
         <p role="status">Загрузка корзины…</p>
       ) : query.isError ? (
@@ -85,6 +148,7 @@ export function TrashPage() {
                 <TableHead>Название</TableHead>
                 <TableHead>Владелец</TableHead>
                 <TableHead>Дата удаления</TableHead>
+                <TableHead className="text-right">Действия</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -103,6 +167,41 @@ export function TrashPage() {
                     <time dateTime={deletedAt}>
                       {deletedAtFormat.format(new Date(deletedAt))}
                     </time>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={actionPending}
+                        aria-label={`Восстановить задачу ${title}`}
+                        onClick={() => restoreTask(id, title)}
+                      >
+                        <RotateCcw aria-hidden="true" />
+                        {restoration.isPending &&
+                        restoration.variables?.id === id
+                          ? "Восстановление…"
+                          : "Восстановить"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive"
+                        disabled={actionPending}
+                        aria-label={`Удалить навсегда задачу ${title}`}
+                        onClick={() => {
+                          restoration.reset();
+                          deletion.reset();
+                          setNotice(undefined);
+                          setSelected({ id, title });
+                        }}
+                      >
+                        <Trash2 aria-hidden="true" />
+                        Удалить навсегда
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -132,6 +231,28 @@ export function TrashPage() {
           Далее
         </Button>
       </nav>
+      {selected && (
+        <ConfirmDialog
+          title="Удалить задачу навсегда?"
+          description={
+            <>
+              Задача <strong>«{selected.title}»</strong> будет удалена.
+              Восстановить её после этого нельзя.
+            </>
+          }
+          confirmLabel="Удалить навсегда"
+          pending={deletion.isPending}
+          error={
+            deletion.error?.statusCode === 404
+              ? "Задачи уже нет в корзине."
+              : deletion.isError
+                ? "Не удалось удалить задачу."
+                : undefined
+          }
+          onCancel={() => setSelected(undefined)}
+          onConfirm={confirmDeletion}
+        />
+      )}
     </main>
   );
 }
